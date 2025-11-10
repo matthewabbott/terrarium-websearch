@@ -13,6 +13,7 @@ Terrarium IRC currently reaches the outside world through the `search_web` tool.
   - Generate a `server.secret_key` (e.g., `python - <<'PY'` snippet).
   - Set `public_instance: false`, tune `ui` defaults, and disable upstream engines you do not need.
   - Enable `limiter: true` and configure `outgoing.useragent`, `proxies`, or `tor` if required.
+  - If you do not plan to route traffic through Tor/YaCy/Wikidata, set `disabled: true` on those engines (already the default in this repo) to avoid startup warnings.
 
 ## 3. Define the Docker Service
 - Author `ops/searxng/docker-compose.yml`:
@@ -25,6 +26,7 @@ Terrarium IRC currently reaches the outside world through the `search_web` tool.
 - Run `docker compose up -d` from `ops/searxng/`.
 - Tail logs (`docker compose logs -f searxng`) to ensure engines initialize.
 - Hit `http://localhost:8087/search?q=terra&format=json` and verify you get `title/url/content` triples.
+- If you keep the built-in limiter disabled (default in `settings.yml`), no extra dependencies are needed. If you re-enable it, deploy a Valkey/Redis instance and provide its connection string per the SearxNG docs.
 
 ## 5. Integrate with terrarium-websearch
 - Decide whether to proxy SearxNG through this repo:
