@@ -1,0 +1,51 @@
+# SearxNG Deployment Plan
+
+Terrarium IRC currently reaches the outside world through the `search_web` tool. Until MCP support lands, the near-term goal is to stand up a local SearxNG instance, proxy it through `terrarium-websearch` (optional), and point `terrarium-irc` at that endpoint. The steps below assume everything runs on the same host (`/home/consulear`), but the paths can be adapted for remote servers.
+
+## 1. Prepare the Host
+- Ensure Docker Engine (and optionally Docker Compose v2) is installed and running.
+- Create `/home/consulear/services/searxng/` to hold Compose files, configs, and future TLS assets.
+
+## 2. Capture and Customize Settings
+- Pull the stock config with `docker run --rm searxng/searxng cat /etc/searxng/settings.yml > services/searxng/settings.yml`.
+- Edit the config:
+  - Generate a `server.secret_key` (e.g., `python - <<'PY'` snippet).
+  - Set `public_instance: false`, tune `ui` defaults, and disable upstream engines you do not need.
+  - Enable `limiter: true` and configure `outgoing.useragent`, `proxies`, or `tor` if required.
+
+## 3. Define the Docker Service
+- Author `services/searxng/docker-compose.yml`:
+  - Mount `settings.yml` into `/etc/searxng/settings.yml`.
+  - Expose `8087:8080`.
+  - Set `BASE_URL=http://localhost:8087/` and other env vars as needed.
+- Optionally add a reverse proxy container if HTTPS or auth will be handled separately.
+
+## 4. Launch and Verify
+- Run `docker compose up -d` from `services/searxng/`.
+- Tail logs (`docker compose logs -f searxng`) to ensure engines initialize.
+- Hit `http://localhost:8087/search?q=terra&format=json` and verify you get `title/url/content` triples.
+
+## 5. Integrate with terrarium-websearch
+- Decide whether to proxy SearxNG through this repo:
+  - **Direct**: Point `terrarium-irc` straight at SearxNG if you do not need extra caching/auth.
+  - **Via Proxy**: Implement `/search` here that validates queries, injects API keys, applies caching/rate limits, and forwards to `http://localhost:8087/search`.
+- Add config knobs (`SEARX_BASE_URL`, `CACHE_TTL`, `MAX_RESULTS`, `SEARCH_API_KEY`) and document them.
+
+## 6. Configure terrarium-irc
+- Update `/home/consulear/Programming/terrarium-irc/.env`:
+  ```
+  SEARCH_API_URL=http://localhost:8087/search?format=json
+  SEARCH_API_KEY=<optional-if-proxy>
+  SEARCH_MAX_RESULTS=5
+  ```
+- Restart the bot and confirm logs show the `search_web` tool registered.
+
+## 7. End-to-End Validation
+- Start `terrarium-agent`, `terrarium-irc`, and (if applicable) `terrarium-websearch`.
+- Issue `!ask <question>` in IRC and ensure the harness calls the search endpoint.
+- Capture curl smoke tests (stored in `docs/`) so we can quickly confirm response shape after upgrades.
+
+## 8. Maintain and Automate
+- Document update cadence: `docker compose pull && docker compose up -d`.
+- Add a `systemd` unit or cron job if the service needs to auto-start on boot.
+- Periodically review `settings.yml` for engine deprecations and refresh API keys if any upstream requires them.
