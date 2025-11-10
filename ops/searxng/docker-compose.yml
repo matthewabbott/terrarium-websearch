@@ -1,0 +1,12 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    ports:
+      - "8087:8080"
+    environment:
+      BASE_URL: http://localhost:8087/
+      # TODO: replace with a long random string or manage via .env file.
+      SEARXNG_SECRET: change-me
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro
