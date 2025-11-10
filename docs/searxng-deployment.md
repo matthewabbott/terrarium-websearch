@@ -5,6 +5,7 @@ Terrarium IRC currently reaches the outside world through the `search_web` tool.
 ## 1. Prepare the Host
 - Ensure Docker Engine (and optionally Docker Compose v2) is installed and running.
 - Create `ops/searxng/` inside this repository to hold Compose files, configs, and future TLS assets so the service ships with the project.
+- Copy `ops/searxng/.env.example` to `.env` and generate a long `SEARX_SECRET` before bringing up the stack. The `.env` file stays untracked (see `.gitignore`).
 
 ## 2. Capture and Customize Settings
 - Pull the stock config with `docker run --rm searxng/searxng cat /etc/searxng/settings.yml > ops/searxng/settings.yml`.
