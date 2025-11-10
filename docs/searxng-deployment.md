@@ -22,7 +22,7 @@ Terrarium IRC currently reaches the outside world through the `search_web` tool.
 - Optionally add a reverse proxy container if HTTPS or auth will be handled separately.
 
 ## 4. Launch and Verify
-- Run `docker compose up -d` from `services/searxng/`.
+- Run `docker compose up -d` from `ops/searxng/`.
 - Tail logs (`docker compose logs -f searxng`) to ensure engines initialize.
 - Hit `http://localhost:8087/search?q=terra&format=json` and verify you get `title/url/content` triples.
 
@@ -33,7 +33,7 @@ Terrarium IRC currently reaches the outside world through the `search_web` tool.
 - Add config knobs (`SEARX_BASE_URL`, `CACHE_TTL`, `MAX_RESULTS`, `SEARCH_API_KEY`) and document them.
 
 ## 6. Configure terrarium-irc
-- Update `/home/consulear/Programming/terrarium-irc/.env`:
+- Update `/home/consulear/Programming/terrarium-irc/.env` (or copy `ops/searxng/terrarium-irc.search.env.example` and merge it):
   ```
   SEARCH_API_URL=http://localhost:8087/search?format=json
   SEARCH_API_KEY=<optional-if-proxy>
@@ -50,3 +50,12 @@ Terrarium IRC currently reaches the outside world through the `search_web` tool.
 - Document update cadence: `docker compose pull && docker compose up -d`.
 - Add a `systemd` unit or cron job if the service needs to auto-start on boot.
 - Periodically review `settings.yml` for engine deprecations and refresh API keys if any upstream requires them.
+
+`ops/searxng/terrarium-searxng.service` is a starter `systemd` unit. Copy it to `/etc/systemd/system/terrarium-searxng.service`, tweak `WorkingDirectory`/paths if this repo lives elsewhere, then run:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now terrarium-searxng
+```
+
+The unit simply runs `docker compose up -d`/`down`, so it inherits whatever settings you configure in `ops/searxng/.env`.
