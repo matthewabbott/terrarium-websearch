@@ -22,4 +22,4 @@ Use Conventional Commit prefixes (`feat:`, `fix:`, `chore:`, `docs:`) followed b
 Never commit real API keys; rely on `.env.example` to document required variables (`SEARCH_API_URL`, provider tokens, cache settings). Validate every incoming query (length, allowed charset) and log only hashed API keys to avoid leaking secrets. When adding adapters, ensure outbound requests respect rate-limit configs and redact provider error bodies before logging.
 
 ## Search Provider Setup
-We currently plan to host SearxNG locally and have this service call it (or proxy it). Follow `docs/searxng-deployment.md` to spin up the Docker stack under `/home/consulear/services/searxng/`, then set `SEARCH_API_URL`/`SEARCH_API_KEY` for `terrarium-irc` once the endpoint responds to `/search?q=foo&format=json`.
+We currently plan to host SearxNG locally and have this service call it (or proxy it). Follow `docs/searxng-deployment.md` to spin up the Docker stack under `ops/searxng/`, then set `SEARCH_API_URL`/`SEARCH_API_KEY` for `terrarium-irc` once the endpoint responds to `/search?q=foo&format=json`.

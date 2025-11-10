@@ -4,17 +4,17 @@ Terrarium IRC currently reaches the outside world through the `search_web` tool.
 
 ## 1. Prepare the Host
 - Ensure Docker Engine (and optionally Docker Compose v2) is installed and running.
-- Create `/home/consulear/services/searxng/` to hold Compose files, configs, and future TLS assets.
+- Create `ops/searxng/` inside this repository to hold Compose files, configs, and future TLS assets so the service ships with the project.
 
 ## 2. Capture and Customize Settings
-- Pull the stock config with `docker run --rm searxng/searxng cat /etc/searxng/settings.yml > services/searxng/settings.yml`.
+- Pull the stock config with `docker run --rm searxng/searxng cat /etc/searxng/settings.yml > ops/searxng/settings.yml`.
 - Edit the config:
   - Generate a `server.secret_key` (e.g., `python - <<'PY'` snippet).
   - Set `public_instance: false`, tune `ui` defaults, and disable upstream engines you do not need.
   - Enable `limiter: true` and configure `outgoing.useragent`, `proxies`, or `tor` if required.
 
 ## 3. Define the Docker Service
-- Author `services/searxng/docker-compose.yml`:
+- Author `ops/searxng/docker-compose.yml`:
   - Mount `settings.yml` into `/etc/searxng/settings.yml`.
   - Expose `8087:8080`.
   - Set `BASE_URL=http://localhost:8087/` and other env vars as needed.
